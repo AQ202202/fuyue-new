@@ -1,7 +1,47 @@
 import { useEffect, useState } from 'react'
-import { NavLink, Outlet, useSearchParams } from 'react-router-dom'
+import { NavLink, Outlet, useLocation, useSearchParams } from 'react-router-dom'
 import { getBattleBook } from '../api'
 import { PlannerDraftProvider, getPlannerModuleStatuses, usePlannerDraft } from '../store/plannerDraft'
+
+const moduleIcons = {
+  basic: (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+      <circle cx="12" cy="12" r="10"/>
+      <path d="M12 6v6l4 2"/>
+    </svg>
+  ),
+  rules: (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+      <path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/>
+    </svg>
+  ),
+  travel: (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+      <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+    </svg>
+  ),
+  ticket: (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+      <path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v2z"/>
+    </svg>
+  ),
+  social: (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+      <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+      <circle cx="9" cy="7" r="4"/>
+      <path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>
+    </svg>
+  ),
+}
+
+const plannerSteps = [
+  { key: 'basic', title: '基础信息', href: '/planner/basic' },
+  { key: 'rules', title: '场馆规则', href: '/planner/rules' },
+  { key: 'travel', title: '路线与返程', href: '/planner/travel' },
+  { key: 'ticket', title: '门票与位置', href: '/planner/ticket' },
+  { key: 'social', title: '搭子/物料/汇合', href: '/planner/social' },
+]
 
 export function PlannerWorkspacePage() {
   return (
@@ -12,6 +52,7 @@ export function PlannerWorkspacePage() {
 }
 
 function PlannerWorkspaceInner() {
+  const location = useLocation()
   const [searchParams] = useSearchParams()
   const { draft, updateDraft } = usePlannerDraft()
   const [importState, setImportState] = useState({
@@ -21,32 +62,9 @@ function PlannerWorkspaceInner() {
   const moduleStatuses = getPlannerModuleStatuses(draft)
   const readyCount = moduleStatuses.filter((item) => item.ready).length
   const primaryModule = moduleStatuses.find((item) => !item.ready) || moduleStatuses[0]
-  const quickStartCards = [
-    {
-      key: 'basic',
-      label: '基础信息',
-      title: '填写活动信息',
-      note: '把城市、场馆、日期和时间补齐。',
-      action: '去基础信息',
-      href: '/planner/basic',
-    },
-    {
-      key: 'travel',
-      label: '两段路线',
-      title: '看看怎么到场',
-      note: '跨城先看大交通，到城后再接市内路线。',
-      action: '去路线规划',
-      href: '/planner/travel',
-    },
-    {
-      key: 'rules',
-      label: '进场规则',
-      title: '确认场馆提醒',
-      note: '把禁带、入口和进场细节先收好。',
-      action: '去看规则',
-      href: '/planner/rules',
-    },
-  ]
+
+  // 只有在 /planner 根路径时（没有子路由）才显示入口页面
+  const isIndexRoute = location.pathname === '/planner'
 
   useEffect(() => {
     const scene = searchParams.get('scene')
@@ -86,8 +104,21 @@ function PlannerWorkspaceInner() {
     }
   }, [searchParams, updateDraft])
 
+  // 子路由页面只显示 Outlet，不显示入口
+  if (!isIndexRoute) {
+    return (
+      <div className="planner-hub-page">
+        <main className="planner-hub-content">
+          <Outlet />
+        </main>
+      </div>
+    )
+  }
+
+  // 入口页面
   return (
     <div className="planner-hub-page">
+      {/* 主入口卡片 */}
       <section className="planner-hub-header planner-hub-header-mobile">
         <div>
           <p className="planner-hero-kicker">活动规划</p>
@@ -100,6 +131,25 @@ function PlannerWorkspaceInner() {
           ) : null}
         </div>
 
+        {/* 五大模块卡片 */}
+        <div className="planner-module-cards">
+          {plannerSteps.map((step) => {
+            const status = moduleStatuses.find((m) => m.key === step.key)
+            return (
+              <NavLink
+                key={step.key}
+                to={step.href}
+                className={`planner-module-card-item ${status?.ready ? 'ready' : ''}`}
+              >
+                <span className="planner-module-card-icon">{moduleIcons[step.key]}</span>
+                <span className="planner-module-card-title">{step.title}</span>
+                {status?.ready && <span className="planner-module-card-check">✓</span>}
+              </NavLink>
+            )
+          })}
+        </div>
+
+        {/* 进度和按钮 */}
         <div className="planner-mobile-hero-foot">
           <div className="planner-mobile-progress-card">
             <span>当前进度</span>
@@ -111,57 +161,8 @@ function PlannerWorkspaceInner() {
             <NavLink className="hero-primary-v3" to={primaryModule.href}>
               继续{primaryModule.title}
             </NavLink>
-            <NavLink className="hero-secondary-v3" to="/planner/overview">
-              查看整份计划
-            </NavLink>
           </div>
         </div>
-      </section>
-
-      <section className="planner-mobile-priority">
-        <div className="planner-section-head-compact">
-          <div>
-            <p className="planner-section-title">最快开始</p>
-            <h2>从最想处理的地方开始</h2>
-          </div>
-        </div>
-
-        <div className="planner-mobile-priority-grid">
-          {quickStartCards.map((item) => (
-            <NavLink className="planner-priority-card" key={item.key} to={item.href}>
-              <span>{item.label}</span>
-              <strong>{item.title}</strong>
-              <p>{item.note}</p>
-              <em>{item.action}</em>
-            </NavLink>
-          ))}
-        </div>
-      </section>
-
-      <nav className="planner-demand-grid" aria-label="功能板块">
-        {moduleStatuses.map((item) => (
-          <NavLink
-            className={({ isActive }) => (isActive ? 'planner-demand-card active' : 'planner-demand-card')}
-            key={item.key}
-            to={item.href}
-          >
-            <div className="planner-demand-top">
-              <strong>{item.title}</strong>
-              <span>{item.badge}</span>
-            </div>
-            <p>{item.status}</p>
-            <small className="planner-demand-note">{item.note}</small>
-          </NavLink>
-        ))}
-      </nav>
-
-      <section className="planner-summary-card planner-summary-actions">
-        <NavLink className="hero-primary-v3" to="/planner/overview">
-          查看整份计划
-        </NavLink>
-        <NavLink className="planner-secondary-link" to="/my-trips">
-          回到我的安排
-        </NavLink>
       </section>
 
       <main className="planner-hub-content">

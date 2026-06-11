@@ -1573,6 +1573,22 @@
   display: none;
 }
 
+.app-shell-mobile .planner-float-next {
+  display: block;
+}
+
+/* 移动端顶部图标导航 */
+.app-shell-mobile .planner-top-nav {
+  display: flex;
+  justify-content: space-around;
+  padding: 8px 4px;
+  background: #fff;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+
 .planner-float-next-btn {
   position: fixed;
   bottom: 24px;
@@ -1613,4 +1629,108 @@
 /* 确保移动端内容不被悬浮按钮遮挡 */
 .app-shell-mobile .planner-hub-content {
   padding-bottom: 100px;
+}
+
+/* 顶部模块图标导航 */
+.planner-top-nav {
+  display: none;
+}
+
+.planner-top-nav-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 6px;
+  border-radius: 12px;
+  color: #8f4b7e;
+  text-decoration: none;
+  transition: background 0.2s, color 0.2s;
+  position: relative;
+  min-width: 56px;
+}
+
+.planner-top-nav-item:active {
+  background: rgba(143, 75, 126, 0.08);
+}
+
+.planner-top-nav-item.active {
+  color: #d65493;
+  background: rgba(214, 84, 147, 0.1);
+}
+
+.planner-top-nav-item.ready {
+  color: #4caf50;
+}
+
+.planner-top-nav-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.planner-top-nav-label {
+  font-size: 10px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.planner-top-nav-dot {
+  position: absolute;
+  top: 4px;
+  right: 8px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #4caf50;
+}
+
+/* 五大模块卡片 */
+.planner-module-cards {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+  margin: 16px 0;
+}
+
+.planner-module-card-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 12px 4px;
+  border-radius: 14px;
+  border: 1px solid rgba(143, 75, 126, 0.15);
+  background: linear-gradient(180deg, #fffafc, #fff);
+  color: #8f4b7e;
+  text-decoration: none;
+  transition: all 0.2s;
+}
+
+.planner-module-card-item:active {
+  transform: scale(0.96);
+  background: rgba(143, 75, 126, 0.08);
+}
+
+.planner-module-card-item.ready {
+  border-color: rgba(76, 175, 80, 0.3);
+  color: #4caf50;
+}
+
+.planner-module-card-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.planner-module-card-title {
+  font-size: 10px;
+  font-weight: 600;
+  text-align: center;
+  line-height: 1.2;
+}
+
+.planner-module-card-check {
+  font-size: 12px;
+  font-weight: 700;
 }
