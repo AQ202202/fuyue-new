@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { getVenueRulePreview, listVenueRules } from '../../api'
+import { PlannerStepActions } from '../../components/planner/PlannerStepActions'
 import { usePlannerDraft } from '../../store/plannerDraft'
 
 const sceneOptions = [
@@ -317,6 +318,8 @@ export function RulesModulePage() {
           </section>
         </div>
       ) : null}
+
+      <PlannerStepActions stepKey="rules" />
     </section>
   )
 }

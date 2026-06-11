@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { getPlaceSuggestions, getRoutePlan } from '../../api'
+import { PlannerStepActions } from '../../components/planner/PlannerStepActions'
 import { usePlannerDraft } from '../../store/plannerDraft'
 
 const preferenceOptions = [
@@ -783,6 +784,8 @@ export function TravelModulePage() {
           </section>
         </div>
       ) : null}
+
+      <PlannerStepActions stepKey="travel" />
     </section>
   )
 }

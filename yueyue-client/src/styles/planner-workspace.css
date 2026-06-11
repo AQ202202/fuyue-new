@@ -1332,6 +1332,41 @@
   gap: 12px;
 }
 
+.planner-step-actions {
+  display: grid;
+  gap: 14px;
+  margin-top: 20px;
+  padding: 18px 20px;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  border-radius: 20px;
+  background: linear-gradient(180deg, #fffafc, #fff);
+}
+
+.planner-step-actions-copy {
+  display: grid;
+  gap: 4px;
+}
+
+.planner-step-actions-copy strong {
+  color: #252834;
+  line-height: 1.5;
+}
+
+.planner-step-actions-buttons {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+}
+
+.planner-step-actions-buttons .hero-primary-v3 {
+  justify-self: end;
+}
+
+.planner-step-actions-spacer {
+  display: block;
+}
+
 .planner-secondary-link,
 .planner-ghost-button {
   display: inline-flex;
@@ -1509,8 +1544,73 @@
 .app-shell-mobile .planner-submit-row .hero-primary-v3,
 .app-shell-mobile .planner-submit-row .hero-secondary-v3,
 .app-shell-mobile .planner-mobile-hero-actions .hero-primary-v3,
-.app-shell-mobile .planner-mobile-hero-actions .hero-secondary-v3 {
+.app-shell-mobile .planner-mobile-hero-actions .hero-secondary-v3,
+.app-shell-mobile .planner-step-actions-buttons .hero-primary-v3,
+.app-shell-mobile .planner-step-actions-buttons .planner-secondary-link {
   width: 100%;
   min-height: 48px;
   border-radius: 16px;
+}
+
+.app-shell-mobile .planner-step-actions {
+  padding: 16px;
+}
+
+.app-shell-mobile .planner-step-actions-buttons {
+  grid-template-columns: 1fr;
+}
+
+.app-shell-mobile .planner-step-actions-buttons .hero-primary-v3 {
+  justify-self: stretch;
+}
+
+.app-shell-mobile .planner-step-actions-spacer {
+  display: none;
+}
+
+/* 移动端悬浮下一步按钮 */
+.planner-float-next {
+  display: none;
+}
+
+.planner-float-next-btn {
+  position: fixed;
+  bottom: 24px;
+  right: 20px;
+  z-index: 100;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 14px 20px;
+  background: linear-gradient(135deg, #8f4b7e, #d65493);
+  color: #fff;
+  border-radius: 28px;
+  font-size: 15px;
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: 0 8px 24px rgba(143, 75, 126, 0.4);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.planner-float-next-btn:active {
+  transform: scale(0.96);
+  box-shadow: 0 4px 12px rgba(143, 75, 126, 0.3);
+}
+
+.planner-float-next-btn svg {
+  flex-shrink: 0;
+}
+
+/* 隐藏桌面端内联导航在移动端 */
+.app-shell-mobile .planner-step-actions-desktop {
+  display: none;
+}
+
+.app-shell-mobile .planner-float-next {
+  display: block;
+}
+
+/* 确保移动端内容不被悬浮按钮遮挡 */
+.app-shell-mobile .planner-hub-content {
+  padding-bottom: 100px;
 }

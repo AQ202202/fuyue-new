@@ -1,0 +1,1 @@
+{"title":"revert: restore web layout (reject mobile UI)","head":"AQ202202:revert-mobile-ui","base":"main","body":"恢复网页版 Layout，拒绝移动端 UI。\n\n主要更改：\n- 将 Layout.jsx 恢复到 PR #3 之前的网页版样式\n- 移除 mobile-app-frame、mobile-topbar、mobile-tabbar 等移动端类名\n- 恢复网页版的 topbar、topnav 导航"}

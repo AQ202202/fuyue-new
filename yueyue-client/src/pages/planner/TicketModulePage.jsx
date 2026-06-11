@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { generateBattleBook } from '../../api'
+import { PlannerStepActions } from '../../components/planner/PlannerStepActions'
 import { usePlannerDraft } from '../../store/plannerDraft'
 
 const ticketAreaExamples = {
@@ -291,6 +292,8 @@ export function TicketModulePage() {
           </section>
         </div>
       ) : null}
+
+      <PlannerStepActions stepKey="ticket" />
     </section>
   )
 }

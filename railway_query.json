@@ -1,0 +1,1 @@
+{"query":"{ serviceInstance(environmentId: \"8ee72e29-a54c-4115-af5a-49f3b166b23a\", serviceId: \"5f79672a-54f3-47e3-8899-01ab00433821\") { domains { serviceDomains { domain } } } }"}

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { listVenueRules } from '../../api'
+import { PlannerStepActions } from '../../components/planner/PlannerStepActions'
 import { searchEventCatalog } from '../../data/eventCatalog'
 import { getBasicCompletion, usePlannerDraft } from '../../store/plannerDraft'
 
@@ -381,6 +382,8 @@ export function BasicModulePage() {
           </section>
         </div>
       ) : null}
+
+      <PlannerStepActions stepKey="basic" />
     </section>
   )
 }
