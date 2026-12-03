@@ -7,6 +7,8 @@ const config = {
   openaiApiKey: process.env.OPENAI_API_KEY || '',
   openaiBaseUrl: process.env.OPENAI_BASE_URL || '',
   openaiModel: process.env.OPENAI_MODEL || 'gpt-5.4-mini',
+  agentEnabled: process.env.BATTLE_BOOK_AGENT_ENABLED === 'true',
+  agentModel: process.env.AGENT_MODEL || process.env.OPENAI_MODEL || 'gpt-5.4-mini',
   databaseUrl: process.env.DATABASE_URL || '',
   amapWebKey: process.env.AMAP_WEB_KEY || '',
 }

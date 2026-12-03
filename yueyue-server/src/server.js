@@ -51,6 +51,7 @@ app.get('/api/health', (_request, response) => {
   response.json({
     ok: true,
     aiConfigured: isOpenAIConfigured(),
+    battleBookAgentEnabled: config.agentEnabled && isOpenAIConfigured(),
     amapConfigured: isAmapConfigured(),
     model: config.openaiModel,
     storage: hasDatabaseConfig() ? 'postgres' : 'memory',
@@ -504,7 +505,11 @@ async function start() {
   })
 }
 
-start().catch((error) => {
-  console.error('Failed to start Yueyue server', error)
-  process.exit(1)
-})
+if (require.main === module) {
+  start().catch((error) => {
+    console.error('Failed to start Yueyue server', error)
+    process.exit(1)
+  })
+}
+
+module.exports = { app }

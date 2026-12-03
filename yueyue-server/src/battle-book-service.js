@@ -6,6 +6,7 @@ const {
   normalizeBattleBookContent,
   buildFallbackBattleBookContent,
 } = require('./generator')
+const { runBattleBookAgent } = require('./agent/battle-book-agent')
 const { getOpenAIClient } = require('./openai-client')
 const { sanitizeBattleBookInput } = require('./utils')
 const { findVenueRule, listVenueRules } = require('./venue-rules')
@@ -26,9 +27,18 @@ async function buildAndSaveBattleBook(input, options = {}) {
   const shareToken = options.shareToken || nanoid(12)
 
   let parsed
+  let agentTrace
 
   if (!isOpenAIConfigured()) {
     parsed = buildFallbackBattleBookContent(normalizedInput, venueRule)
+  } else if (config.agentEnabled) {
+    const result = await runBattleBookAgent({
+      input: normalizedInput,
+      venueRule,
+      memory: options.memory,
+    })
+    parsed = result.content
+    agentTrace = result.trace
   } else {
     const client = getOpenAIClient()
     const response = await client.responses.create({
@@ -63,6 +73,7 @@ async function buildAndSaveBattleBook(input, options = {}) {
     input: normalizedInput,
     venueRules: venueRule,
     ...normalizeBattleBookContent(parsed, normalizedInput),
+    ...(agentTrace && { agentTrace }),
     shareToken,
     createdAt: options.createdAt || new Date().toISOString(),
     updatedAt: new Date().toISOString(),
@@ -94,6 +105,14 @@ async function regenerateBattleBookById(id, overrides = {}) {
       id: existing.id,
       shareToken: existing.shareToken,
       createdAt: existing.createdAt,
+      memory: {
+        previousPreferences: {
+          travelPreference: existing.input.travelPreference,
+          budgetRange: existing.input.budgetRange,
+        },
+        previousCoverage: existing.agentTrace?.tools || [],
+        instruction: '优先使用本次输入。历史工具状态仅用于规划复查，不能作为当前事实。',
+      },
     }
   )
 }
