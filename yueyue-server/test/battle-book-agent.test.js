@@ -25,6 +25,7 @@ function scriptedModel(plan, write = () => validBook) {
           const actions = plan(messages, turn++)
           return new AIMessage({
             content: actions.length ? '' : '已收集所需信息',
+            usage_metadata: { input_tokens: 5, output_tokens: 5, total_tokens: 10 },
             tool_calls: actions.map((name, i) => ({ name, args: {}, id: `call_${turn}_${i}` })),
           })
         },
@@ -32,7 +33,14 @@ function scriptedModel(plan, write = () => validBook) {
     },
     withStructuredOutput(_schema, options) {
       assert.equal(options.method, 'jsonSchema')
-      return { invoke: async (messages) => write(JSON.parse(messages.at(-1).content)) }
+      return {
+        invoke: async (messages) => ({
+          parsed: write(JSON.parse(messages.at(-1).content)),
+          raw: new AIMessage({
+            content: '', usage_metadata: { input_tokens: 20, output_tokens: 10, total_tokens: 30 },
+          }),
+        }),
+      }
     },
   }
 }
@@ -61,6 +69,7 @@ test('matches venue and replans using real graph messages and route service evid
   })
   assert.equal(result.trace.engine, 'langgraph')
   assert.equal(result.trace.planningTurns, 3)
+  assert.equal(result.trace.totalTokens, 60)
   assert.deepEqual(result.trace.tools.map(({ status }) => status), ['matched', 'map'])
   assert.equal(writerInput.evidence[1].recommended.durationMinutes, 55)
 })
@@ -85,6 +94,9 @@ test('replans to return risk after route failure and passes scoped memory to the
   })
   assert.equal(result.trace.engine, 'langgraph')
   assert.equal(result.trace.memoryUsed, true)
+  assert.deepEqual(result.trace.decisions[1], {
+    reason: 'evidence_gap', action: 'query', tools: ['assess_return_risk'],
+  })
   assert.deepEqual(recordedMemory, memory)
   assert.deepEqual(result.trace.tools.map(({ status }) => status), ['error', 'advisory'])
 })

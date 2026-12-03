@@ -51,7 +51,7 @@ app.get('/api/health', (_request, response) => {
   response.json({
     ok: true,
     aiConfigured: isOpenAIConfigured(),
-    battleBookAgentEnabled: config.agentEnabled && isOpenAIConfigured(),
+    battleBookAgentEnabled: config.agentEnabled && config.agentRolloutPercent > 0 && isOpenAIConfigured(),
     amapConfigured: isAmapConfigured(),
     model: config.openaiModel,
     storage: hasDatabaseConfig() ? 'postgres' : 'memory',

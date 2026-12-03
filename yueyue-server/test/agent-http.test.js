@@ -25,6 +25,13 @@ test('original HTTP flow works with the LangChain OpenAI adapter and scoped rege
     for await (const chunk of request) chunks.push(chunk)
     const body = JSON.parse(Buffer.concat(chunks).toString())
     received.push({ path: request.url, body })
+    if (request.url === '/v1/responses') {
+      const sanitized = sanitizeBattleBookInput(input)
+      const text = JSON.stringify(buildFallbackBattleBookContent(sanitized, findVenueRule(sanitized)))
+      response.setHeader('Content-Type', 'application/json')
+      response.end(JSON.stringify({ object: 'response', output: [{ type: 'message', content: [{ type: 'output_text', text }] }] }))
+      return
+    }
     let message
     if (body.response_format?.type === 'json_schema') {
       const sanitized = sanitizeBattleBookInput(input)
@@ -52,6 +59,7 @@ test('original HTTP flow works with the LangChain OpenAI adapter and scoped rege
   process.env.OPENAI_BASE_URL = `${providerBase}/v1`
   process.env.AGENT_MODEL = 'gpt-4o-mini'
   process.env.BATTLE_BOOK_AGENT_ENABLED = 'true'
+  process.env.BATTLE_BOOK_AGENT_ROLLOUT_PERCENT = '100'
   process.env.DATABASE_URL = ''
   const { app } = require('../src/server')
   const base = await listen(createServer(app), t)
@@ -85,4 +93,12 @@ test('original HTTP flow works with the LangChain OpenAI adapter and scoped rege
   assert.equal(writerRequests.length, 2)
   assert.equal(JSON.parse(writerRequests[1].body.messages.at(-1).content).memory.previousPreferences.budgetRange, 'low')
   assert.ok(received.every(({ path }) => path === '/v1/chat/completions'))
+
+  const { config } = require('../src/config')
+  config.agentRolloutPercent = 0
+  const control = await post('/api/battle-books/generate', input)
+  assert.equal(control.status, 201)
+  assert.equal((await control.json()).item.agentTrace, undefined)
+  assert.equal(received.at(-1).path, '/v1/responses')
+  assert.equal((await (await fetch(base + '/api/health')).json()).battleBookAgentEnabled, false)
 })
