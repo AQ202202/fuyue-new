@@ -8,7 +8,8 @@
     "start": "node src/server.js",
     "test": "node --test",
     "eval:agent": "node scripts/evaluate-agent.js",
-    "metrics:agent": "node scripts/summarize-agent-metrics.js"
+    "metrics:agent": "node scripts/summarize-agent-metrics.js",
+    "start:agent": "node scripts/start-agent.js"
   },
   "keywords": [],
   "author": "",

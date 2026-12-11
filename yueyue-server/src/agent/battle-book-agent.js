@@ -34,7 +34,7 @@ function createModel() {
     model: config.agentModel,
     ...(config.openaiBaseUrl && { configuration: { baseURL: config.openaiBaseUrl } }),
     maxRetries: 0,
-    timeout: 16000,
+    timeout: config.agentTimeoutMs ?? 16000,
   })
 }
 
@@ -52,9 +52,16 @@ function createGraph({ model, tools, input, prompt, memory }) {
   return new StateGraph(State)
     .addNode('understand', () => {
       const task = understandTask(input)
+      const event = {
+        name: input.eventName,
+        city: input.city,
+        venue: input.venue,
+        date: input.eventDate,
+        notes: input.notes.slice(0, 500),
+      }
       return {
         task,
-        messages: [new HumanMessage(JSON.stringify({ requirements: prompt, task, memory }))],
+        messages: [new HumanMessage(JSON.stringify({ event, task, memory }))],
       }
     })
     .addNode('plan', async (state, cfg) => {
@@ -130,7 +137,7 @@ async function runBattleBookAgent({ input, venueRule, memory = null }, dependenc
   const threadId = randomUUID()
   const graphConfig = {
     configurable: { thread_id: threadId },
-    signal: AbortSignal.timeout(45000),
+    signal: AbortSignal.timeout(config.agentTimeoutMs ?? 45000),
     recursionLimit: 2 * maxPlanningTurns + 4,
   }
   const prompt = buildBattleBookPrompt(input, venueRule)

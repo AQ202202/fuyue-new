@@ -3,7 +3,13 @@ const { parseRolloutPercent } = require('./agent/rollout')
 
 dotenv.config()
 
+const timeoutOverride = Number(process.env.AGENT_TIMEOUT_MS)
+const agentTimeoutMs = Number.isInteger(timeoutOverride) && timeoutOverride >= 5000 && timeoutOverride <= 240000
+  ? timeoutOverride
+  : null
+
 const config = {
+  agentTimeoutMs,
   port: Number(process.env.PORT || 4000),
   openaiApiKey: process.env.OPENAI_API_KEY || '',
   openaiBaseUrl: process.env.OPENAI_BASE_URL || '',

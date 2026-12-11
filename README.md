@@ -109,3 +109,19 @@ npm run eval:agent
 面试演示可先用已有场馆和明确出发地生成手册，再演示跨城赶车案例。打开生成接口的 `agentTrace`，对照两次工具组合和状态。重新生成同一本手册后，可检查 `memoryUsed`、手册 ID 和分享链接。
 
 设置 `BATTLE_BOOK_AGENT_ROLLOUT_PERCENT` 可在开启开关后按手册 ID 做灰度。取值为 0–100，省略时为 100，0 回到原流程。评测脚本会对同一批输入运行原流程与 Agent，`npm run metrics:agent < server.log` 可汇总各组的生成时延、失败、降级、工具调用和模型用量。完整设计见 [赴约小管家 Agent 验证方案](docs/agent-pilot.md)。
+
+### 在浏览器里试用 Agent
+
+先构建原网页，然后从后端启动 Agent。以下命令在仓库根目录运行，需要 Node.js 22 或更新版本。
+
+```bash
+npm --prefix yueyue-client ci
+npm --prefix yueyue-client run build
+cd yueyue-server
+npm ci
+npm run start:agent
+```
+
+启动前在 `yueyue-server/.env` 配置模型。使用 OpenAI 时提供自己的 `OPENAI_API_KEY`，可选设置 `AGENT_MODEL`。使用兼容的本地推理服务时，同时设置 `OPENAI_BASE_URL`、该服务的模型名称 `AGENT_MODEL` 和 `OPENAI_API_KEY`。若本地服务无需鉴权，密钥字段可填任意占位值。服务必须支持工具调用与 JSON Schema 输出。CPU 推理较慢时可设置 `AGENT_TIMEOUT_MS=220000`。
+
+打开 [http://localhost:4000](http://localhost:4000)，从原入口填写活动并生成手册。开发者工具的 Network 面板里，`/api/battle-books/generate` 响应中的 `agentTrace.engine` 可区分 LangGraph 生成和模板降级。没有高德密钥时路线工具返回估算或待核实提示。
