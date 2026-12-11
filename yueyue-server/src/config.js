@@ -10,6 +10,7 @@ const agentTimeoutMs = Number.isInteger(timeoutOverride) && timeoutOverride >= 5
 
 const config = {
   agentTimeoutMs,
+  agentCompactOutput: process.env.AGENT_OUTPUT_MODE === 'compact',
   port: Number(process.env.PORT || 4000),
   openaiApiKey: process.env.OPENAI_API_KEY || '',
   openaiBaseUrl: process.env.OPENAI_BASE_URL || '',

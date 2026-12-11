@@ -33,7 +33,13 @@ test('original HTTP flow works with the LangChain OpenAI adapter and scoped rege
       return
     }
     let message
-    if (body.response_format?.type === 'json_schema') {
+    if (body.response_format?.json_schema?.schema?.properties?.arrival) {
+      message = { role: 'assistant', content: JSON.stringify({
+        arrival: '出发前核对当天导航。',
+        entry: '按照票面分区寻找入口。',
+        departure: '提前核对散场后的末班车。',
+      }) }
+    } else if (body.response_format?.type === 'json_schema') {
       const sanitized = sanitizeBattleBookInput(input)
       message = { role: 'assistant', content: JSON.stringify(buildFallbackBattleBookContent(sanitized, findVenueRule(sanitized))) }
     } else if (body.messages.some(({ role }) => role === 'tool')) {
@@ -95,6 +101,14 @@ test('original HTTP flow works with the LangChain OpenAI adapter and scoped rege
   assert.ok(received.every(({ path }) => path === '/v1/chat/completions'))
 
   const { config } = require('../src/config')
+  config.agentCompactOutput = true
+  const compact = await post('/api/battle-books/generate', input)
+  assert.equal(compact.status, 201)
+  const compactItem = (await compact.json()).item
+  assert.equal(compactItem.agentTrace.engine, 'langgraph')
+  assert.equal(compactItem.agentTrace.outputMode, 'compact')
+  assert.match(compactItem.timeline.find(({ phase }) => phase === 'after_event').note, /提前核对散场后的末班车/)
+
   config.agentRolloutPercent = 0
   const control = await post('/api/battle-books/generate', input)
   assert.equal(control.status, 201)

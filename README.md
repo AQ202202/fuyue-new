@@ -125,3 +125,5 @@ npm run start:agent
 启动前在 `yueyue-server/.env` 配置模型。使用 OpenAI 时提供自己的 `OPENAI_API_KEY`，可选设置 `AGENT_MODEL`。使用兼容的本地推理服务时，同时设置 `OPENAI_BASE_URL`、该服务的模型名称 `AGENT_MODEL` 和 `OPENAI_API_KEY`。若本地服务无需鉴权，密钥字段可填任意占位值。服务必须支持工具调用与 JSON Schema 输出。CPU 推理较慢时可设置 `AGENT_TIMEOUT_MS=220000`。
 
 打开 [http://localhost:4000](http://localhost:4000)，从原入口填写活动并生成手册。开发者工具的 Network 面板里，`/api/battle-books/generate` 响应中的 `agentTrace.engine` 可区分 LangGraph 生成和模板降级。没有高德密钥时路线工具返回估算或待核实提示。
+
+小型本地模型可以设置 `AGENT_OUTPUT_MODE=compact`。LangGraph 仍根据活动信息选择和执行工具，再由模型生成去程、入场、散场三条个性化提示，填入既有手册的对应阶段。默认模式由模型生成完整手册。结果中 `agentTrace.outputMode` 会标记所用模式。
