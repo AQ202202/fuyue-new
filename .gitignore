@@ -6,3 +6,4 @@ dist/
 .tmp-*
 .workbuddy/
 yueyue-current.bundle
+.netlify/
