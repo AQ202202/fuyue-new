@@ -1,12 +1,13 @@
+const { performance } = require('node:perf_hooks')
 const { nanoid } = require('nanoid')
 const { config, isOpenAIConfigured } = require('./config')
 const {
-  buildBattleBookPrompt,
-  buildBattleBookSchema,
   normalizeBattleBookContent,
   buildFallbackBattleBookContent,
 } = require('./generator')
-const { getOpenAIClient } = require('./openai-client')
+const { runBattleBookAgent } = require('./agent/battle-book-agent')
+const { selectCohort } = require('./agent/rollout')
+const { runLegacyBattleBook } = require('./legacy-battle-book')
 const { sanitizeBattleBookInput } = require('./utils')
 const { findVenueRule, listVenueRules } = require('./venue-rules')
 const {
@@ -20,40 +21,54 @@ const {
 async function buildAndSaveBattleBook(input, options = {}) {
   const normalizedInput = sanitizeBattleBookInput(input)
   const venueRule = findVenueRule(normalizedInput)
-  const prompt = buildBattleBookPrompt(normalizedInput, venueRule)
 
   const id = options.id || nanoid(10)
   const shareToken = options.shareToken || nanoid(12)
-
+  const configured = isOpenAIConfigured()
+  const tracked = configured && config.agentEnabled
+  const cohort = selectCohort(id, tracked ? config.agentRolloutPercent : 0)
+  const startedAt = performance.now()
   let parsed
+  let engine
+  let agentTrace
+  let completed = false
+  let totalTokens = null
 
-  if (!isOpenAIConfigured()) {
-    parsed = buildFallbackBattleBookContent(normalizedInput, venueRule)
-  } else {
-    const client = getOpenAIClient()
-    const response = await client.responses.create({
-      model: config.openaiModel,
-      reasoning: { effort: 'low' },
-      input: prompt,
-      max_output_tokens: 2200,
-      text: {
-        format: {
-          type: 'json_schema',
-          name: 'battle_book',
-          strict: true,
-          schema: buildBattleBookSchema(),
-        },
-      },
-    })
-
-    if (!response.output_text) {
+  try {
+    if (!configured) {
       parsed = buildFallbackBattleBookContent(normalizedInput, venueRule)
+      engine = 'fallback'
+    } else if (cohort === 'agent') {
+      const result = await runBattleBookAgent({
+        input: normalizedInput,
+        venueRule,
+        memory: options.memory,
+      })
+      parsed = result.content
+      agentTrace = result.trace
+      engine = agentTrace.engine
+      totalTokens = agentTrace.totalTokens
     } else {
-      try {
-        parsed = JSON.parse(response.output_text)
-      } catch (_error) {
-        parsed = buildFallbackBattleBookContent(normalizedInput, venueRule)
-      }
+      const result = await runLegacyBattleBook(normalizedInput, venueRule)
+      parsed = result.content
+      engine = result.engine
+      totalTokens = result.totalTokens
+    }
+
+    parsed = normalizeBattleBookContent(parsed, normalizedInput)
+    completed = true
+  } finally {
+    if (tracked) {
+      console.info(JSON.stringify({
+        event: 'battle_book_generation',
+        cohort,
+        operation: options.id ? 'regenerate' : 'generate',
+        outcome: completed ? engine : 'error',
+        durationMs: Math.round(performance.now() - startedAt),
+        totalTokens,
+        toolCalls: agentTrace?.tools.length || 0,
+        replannedAfterGap: agentTrace?.decisions.some(({ reason, action }) => reason === 'evidence_gap' && action === 'query') || false,
+      }))
     }
   }
 
@@ -62,7 +77,8 @@ async function buildAndSaveBattleBook(input, options = {}) {
     userId: 'demo-user',
     input: normalizedInput,
     venueRules: venueRule,
-    ...normalizeBattleBookContent(parsed, normalizedInput),
+    ...parsed,
+    ...(agentTrace && { agentTrace }),
     shareToken,
     createdAt: options.createdAt || new Date().toISOString(),
     updatedAt: new Date().toISOString(),
@@ -94,6 +110,14 @@ async function regenerateBattleBookById(id, overrides = {}) {
       id: existing.id,
       shareToken: existing.shareToken,
       createdAt: existing.createdAt,
+      memory: {
+        previousPreferences: {
+          travelPreference: existing.input.travelPreference,
+          budgetRange: existing.input.budgetRange,
+        },
+        previousCoverage: existing.agentTrace?.tools || [],
+        instruction: '优先使用本次输入。历史工具状态仅用于规划复查，不能作为当前事实。',
+      },
     }
   )
 }
