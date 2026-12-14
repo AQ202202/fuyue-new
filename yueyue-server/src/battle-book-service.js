@@ -38,6 +38,9 @@ async function buildAndSaveBattleBook(input, options = {}) {
     if (!configured) {
       parsed = buildFallbackBattleBookContent(normalizedInput, venueRule)
       engine = 'fallback'
+      if (config.agentEnabled) {
+        agentTrace = { engine, errorType: 'ModelNotConfigured', tools: [], decisions: [] }
+      }
     } else if (cohort === 'agent') {
       const result = await runBattleBookAgent({
         input: normalizedInput,

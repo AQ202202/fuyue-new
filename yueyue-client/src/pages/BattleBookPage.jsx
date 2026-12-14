@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import html2canvas from 'html2canvas'
 import { createShareLink, getBattleBook, regenerateBattleBook } from '../api'
+import { AgentRunDetails } from '../components/AgentRunDetails'
 import { BattleBookView } from '../components/BattleBookView'
 import { CommandCenterView } from '../components/CommandCenterView'
 import { getTripMeta, hasBrokenText } from '../utils/tripMeta'
@@ -142,6 +143,7 @@ export function BattleBookPage() {
         <CommandCenterView battleBook={battleBook} />
       ) : (
         <>
+          <AgentRunDetails trace={battleBook.agentTrace} />
           <BattleBookView
             battleBook={battleBook}
             actions={

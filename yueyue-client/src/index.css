@@ -1685,3 +1685,23 @@ button {
     order: 2;
   }
 }
+
+.agent-run-details {
+  padding: 16px 20px;
+}
+
+.agent-run-details summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.agent-run-details h3 {
+  margin: 14px 0 4px;
+  font-size: 0.95rem;
+}
+
+.agent-run-details ol,
+.agent-run-details ul {
+  margin: 4px 0 12px;
+  padding-inline-start: 22px;
+}
